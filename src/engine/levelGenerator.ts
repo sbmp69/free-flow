@@ -109,28 +109,29 @@ export function getLevelConfig(packId: number, levelNumber: number): { size: num
   if (packId === 0) {
     return { size: 8, pairs: 8 }; // Daily Challenge
   }
+  const progress = (levelNumber - 1) / 199; // 0.0 -> 1.0 across 200 levels
   if (packId === 1) {
-    const size = levelNumber <= 25 ? 5 : 6;
-    const pairs = size === 5 ? 5 : 6;
+    const size = levelNumber <= 100 ? 5 : 6;
+    const pairs = size === 5 ? (levelNumber <= 50 ? 4 : 5) : (levelNumber <= 150 ? 6 : 7);
     return { size, pairs };
   }
   if (packId === 2) {
-    const size = levelNumber <= 25 ? 6 : 7;
-    const pairs = size === 6 ? 6 : 7;
+    const size = levelNumber <= 100 ? 6 : 7;
+    const pairs = size === 6 ? (levelNumber <= 50 ? 6 : 7) : (levelNumber <= 150 ? 7 : 8);
     return { size, pairs };
   }
   if (packId === 3) {
-    const size = levelNumber <= 25 ? 8 : 9;
-    const pairs = size === 8 ? 8 : 9;
+    const size = levelNumber <= 100 ? 8 : 9;
+    const pairs = size === 8 ? (levelNumber <= 50 ? 7 : 8) : (levelNumber <= 150 ? 9 : 10);
     return { size, pairs };
   }
   if (packId === 4) {
-    const size = levelNumber <= 15 ? 7 : levelNumber <= 35 ? 8 : 9;
-    const pairs = size === 7 ? 7 : size === 8 ? 8 : 9;
+    const size = progress < 0.33 ? 7 : progress < 0.66 ? 8 : 9;
+    const pairs = size === 7 ? 7 : size === 8 ? 8 : 10;
     return { size, pairs };
   }
   // Pack 5: Currents (8x8 to 10x10)
-  const size = levelNumber <= 15 ? 8 : levelNumber <= 35 ? 9 : 10;
+  const size = progress < 0.33 ? 8 : progress < 0.66 ? 9 : 10;
   const pairs = size === 8 ? 8 : size === 9 ? 9 : 10;
   return { size, pairs };
 }

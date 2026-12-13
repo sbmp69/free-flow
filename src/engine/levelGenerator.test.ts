@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { generateLevel } from './levelGenerator';
 
 describe('levelGenerator', () => {
-  it('generates all 250 levels across 5 packs with 100% grid coverage and min path length 3', () => {
+  it('generates all 1000 levels across 5 packs with 100% grid coverage and min path length 3', () => {
     for (let packId = 1; packId <= 5; packId++) {
-      for (let levelNum = 1; levelNum <= 50; levelNum++) {
+      for (let levelNum = 1; levelNum <= 200; levelNum++) {
         const level = generateLevel(packId, levelNum);
         const totalCells = level.size * level.size;
         const visited = new Set<string>();

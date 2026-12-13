@@ -20,7 +20,7 @@ export const LEVEL_PACKS: PackDef[] = [
     subtitle: '5×5 to 6×6 • Gentle Warmup',
     accentHex: '#10B981',
     sizeRange: '5×5 – 6×6',
-    totalLevels: 50,
+    totalLevels: 200,
   },
   {
     id: 2,
@@ -28,7 +28,7 @@ export const LEVEL_PACKS: PackDef[] = [
     subtitle: '6×6 to 7×7 • Crisp Logic',
     accentHex: '#3B82F6',
     sizeRange: '6×6 – 7×7',
-    totalLevels: 50,
+    totalLevels: 200,
   },
   {
     id: 3,
@@ -36,7 +36,7 @@ export const LEVEL_PACKS: PackDef[] = [
     subtitle: '8×8 to 9×9 • Deep Routing',
     accentHex: '#8B5CF6',
     sizeRange: '8×8 – 9×9',
-    totalLevels: 50,
+    totalLevels: 200,
   },
   {
     id: 4,
@@ -44,7 +44,7 @@ export const LEVEL_PACKS: PackDef[] = [
     subtitle: '7×7 to 9×9 • Bridge Tiles',
     accentHex: '#F59E0B',
     sizeRange: '7×7 – 9×9',
-    totalLevels: 50,
+    totalLevels: 200,
     mechanic: 'bridges',
   },
   {
@@ -53,7 +53,7 @@ export const LEVEL_PACKS: PackDef[] = [
     subtitle: '8×8 to 10×10 • One-Way Gates',
     accentHex: '#EC4899',
     sizeRange: '8×8 – 10×10',
-    totalLevels: 50,
+    totalLevels: 200,
     mechanic: 'gates',
   },
 ];

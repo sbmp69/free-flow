@@ -90,9 +90,9 @@ function renderHome(): void {
         <h1 class="wordmark">
           ${letters.map((l) => `<span style="color:${l.c}">${l.ch === ' ' ? '&nbsp;' : l.ch}</span>`).join('')}
         </h1>
-        <p class="subtitle">GRID CONNECT • 250 LEVELS</p>
+        <p class="subtitle">GRID CONNECT • 1000 LEVELS</p>
         <div class="stats-pill">
-          <span>⭐ ${stars} / 250</span>
+          <span>⭐ ${stars} / 1000</span>
           <span>👑 ${crowns}</span>
           <span>💡 ${save.hints}</span>
         </div>
@@ -203,10 +203,11 @@ function renderLevels(): void {
   const cellsHtml = Array.from({ length: pack.totalLevels }, (_, idx) => {
     const num = idx + 1;
     const prog = save.levels[`pack${pack.id}-${num}`];
-    const cls = prog?.crown ? 'crown' : prog?.completed ? 'done' : '';
-    const icon = prog?.crown ? '👑' : prog?.completed ? '⭐' : '';
+    const unlocked = num === 1 || Boolean(save.levels[`pack${pack.id}-${num - 1}`]?.completed);
+    const cls = !unlocked ? 'locked' : prog?.crown ? 'crown' : prog?.completed ? 'done' : '';
+    const icon = !unlocked ? '🔒' : prog?.crown ? '👑' : prog?.completed ? '⭐' : '';
     return `
-      <div class="level-cell ${cls}" data-level="${num}">
+      <div class="level-cell ${cls}" data-level="${num}" data-unlocked="${unlocked}">
         <span>${num}</span>
         ${icon ? `<span class="level-badge">${icon}</span>` : ''}
       </div>
@@ -231,7 +232,9 @@ function renderLevels(): void {
 
   document.querySelectorAll('.level-cell').forEach((el) => {
     el.addEventListener('click', () => {
-      selectedLevelNum = Number((el as HTMLElement).dataset.level);
+      const htmlEl = el as HTMLElement;
+      if (htmlEl.dataset.unlocked !== 'true') return;
+      selectedLevelNum = Number(htmlEl.dataset.level);
       isDailyMode = false;
       currentScreen = 'play';
       render();
@@ -274,7 +277,7 @@ function renderPlay(): void {
         <button id="btn-reset" class="ctrl-btn"><span>↺</span><span>Reset</span></button>
         <button id="btn-hint" class="ctrl-btn"><span>💡 <b id="hint-count">${save.hints}</b></span><span>Hint</span></button>
         <button id="btn-prev" class="ctrl-btn" ${isDailyMode || selectedLevelNum <= 1 ? 'disabled' : ''}><span>◀</span><span>Prev</span></button>
-        <button id="btn-next" class="ctrl-btn" ${isDailyMode || selectedLevelNum >= 50 ? 'disabled' : ''}><span>▶</span><span>Next</span></button>
+        <button id="btn-next" class="ctrl-btn" ${isDailyMode || selectedLevelNum >= 200 || !prog?.completed ? 'disabled' : ''}><span>▶</span><span>Next</span></button>
       </div>
     </div>
   `;
@@ -329,7 +332,7 @@ function renderPlay(): void {
   };
 
   document.getElementById('btn-next')!.onclick = () => {
-    if (!isDailyMode && selectedLevelNum < 50) {
+    if (!isDailyMode && selectedLevelNum < 200 && save.levels[level.id]?.completed) {
       selectedLevelNum++;
       render();
     }
@@ -346,7 +349,7 @@ function showWinModal(moves: number, numPairs: number): void {
       <h2 class="modal-title">${isPerfect ? 'Perfect!' : 'Level Complete!'}</h2>
       <p class="modal-sub">Solved in ${moves} moves${isPerfect ? ' (Gold Crown!)' : ''}</p>
       <div class="modal-actions">
-        ${!isDailyMode && selectedLevelNum < 50 ? '<button id="modal-next" class="btn btn-primary">Next Level</button>' : ''}
+        ${!isDailyMode && selectedLevelNum < 200 ? '<button id="modal-next" class="btn btn-primary">Next Level</button>' : ''}
         <button id="modal-replay" class="btn btn-card" style="justify-content:center">Replay</button>
         <button id="modal-home" class="btn btn-card" style="justify-content:center">Back to Menu</button>
       </div>
