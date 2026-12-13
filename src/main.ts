@@ -268,6 +268,7 @@ function renderPlay(): void {
         <div class="hud-item"><span>Moves: </span><b id="hud-moves">0</b> <span>/ ${bestText}</span></div>
         <div class="hud-item"><span>Pipe: </span><b id="hud-pipe">0%</b></div>
       </div>
+      <div id="fill-banner" class="fill-banner">All flows connected! Fill 100% of the board to win.</div>
 
       <div class="board-wrap">
         <canvas id="game-canvas"></canvas>
@@ -294,6 +295,10 @@ function renderPlay(): void {
         if (f) f.textContent = `${stats.flows}/${stats.totalFlows}`;
         if (m) m.textContent = String(stats.moves);
         if (p) p.textContent = `${stats.pipePercent}%`;
+        const banner = document.getElementById('fill-banner');
+        if (banner) {
+          banner.classList.toggle('show', stats.flows === stats.totalFlows && stats.pipePercent < 100);
+        }
       },
       onWin: (moves) => {
         save = recordLevelWin(save, level.id, moves, level.pairs.length, isDailyMode, today);
