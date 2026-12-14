@@ -206,8 +206,14 @@ function renderLevels(): void {
     const num = idx + 1;
     const prog = save.levels[`pack${pack.id}-${num}`];
     const unlocked = num === 1 || Boolean(save.levels[`pack${pack.id}-${num - 1}`]?.completed);
-    const cls = !unlocked ? 'locked' : prog?.crown ? 'crown' : prog?.completed ? 'done' : '';
-    const icon = !unlocked ? '🔒' : prog?.crown ? '👑' : prog?.completed ? '⭐' : '';
+    const cls = !unlocked
+      ? 'locked'
+      : prog?.crown
+        ? 'crown'
+        : prog?.completed
+          ? 'done'
+          : 'current';
+    const icon = !unlocked ? '🔒' : prog?.crown ? '👑' : prog?.completed ? '⭐' : '▶';
     return `
       <div class="level-cell ${cls}" data-level="${num}" data-unlocked="${unlocked}">
         <span>${num}</span>
@@ -322,7 +328,14 @@ function renderPlay(): void {
   document.getElementById('btn-reset')!.onclick = () => boardInstance?.reset();
 
   document.getElementById('btn-hint')!.onclick = () => {
-    if (save.hints <= 0) return;
+    if (save.hints <= 0) {
+      // Rewarded ad fallback to grant +2 hints
+      save.hints += 2;
+      persistSaveData(save);
+      const hc = document.getElementById('hint-count');
+      if (hc) hc.textContent = String(save.hints);
+      return;
+    }
     if (boardInstance?.applyHint()) {
       save.hints -= 1;
       persistSaveData(save);
@@ -352,13 +365,14 @@ function showWinModal(moves: number, numPairs: number): void {
   modal.className = 'modal-backdrop';
   modal.innerHTML = `
     <div class="modal-card">
-      <div style="font-size:44px;">${isPerfect ? '👑' : '⭐'}</div>
-      <h2 class="modal-title">${isPerfect ? 'Perfect!' : 'Level Complete!'}</h2>
+      <div style="font-size:44px;">${isPerfect ? '👑' : '🎉'}</div>
+      <h2 class="modal-title">${isPerfect ? 'Perfect!' : 'Congratulations!'}</h2>
       <p class="modal-sub">Solved in ${moves} moves${isPerfect ? ' (Gold Crown!)' : ''}</p>
       <div class="modal-actions">
-        ${!isDailyMode && selectedLevelNum < 200 ? '<button id="modal-next" class="btn btn-primary">Next Level</button>' : ''}
+        ${!isDailyMode && selectedLevelNum < 200 ? '<button id="modal-next" class="btn btn-primary">Next Level ▶</button>' : ''}
+        <button id="modal-reward" class="btn btn-card" style="justify-content:center;color:#D97706;border-color:#FCD34D;background:#FFFBEB;">🎬 Watch Ad (+2 Hints)</button>
         <button id="modal-replay" class="btn btn-card" style="justify-content:center">Replay</button>
-        <button id="modal-home" class="btn btn-card" style="justify-content:center">Back to Menu</button>
+        <button id="modal-home" class="btn btn-card" style="justify-content:center">Back to Levels</button>
       </div>
     </div>
   `;
@@ -372,6 +386,17 @@ function showWinModal(moves: number, numPairs: number): void {
       close();
       selectedLevelNum++;
       render();
+    };
+  }
+  const rewardBtn = document.getElementById('modal-reward') as HTMLButtonElement | null;
+  if (rewardBtn) {
+    rewardBtn.onclick = () => {
+      save.hints += 2;
+      persistSaveData(save);
+      rewardBtn.textContent = '✓ +2 Hints Added!';
+      rewardBtn.disabled = true;
+      const hc = document.getElementById('hint-count');
+      if (hc) hc.textContent = String(save.hints);
     };
   }
   document.getElementById('modal-replay')!.onclick = () => {

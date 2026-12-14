@@ -270,6 +270,12 @@ html, body {
   color: #B45309;
 }
 
+.level-cell.current {
+  background: #EFF6FF;
+  border: 2px solid #3B82F6;
+  color: #1D4ED8;
+}
+
 .level-cell.locked {
   background: #F1F5F9;
   border-color: #E2E8F0;
