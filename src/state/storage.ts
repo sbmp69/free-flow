@@ -11,6 +11,7 @@ const DEFAULT_SAVE: SaveData = {
     soundEnabled: true,
     hapticsEnabled: true,
     colorblindShapes: true,
+    notificationsEnabled: true,
   },
 };
 

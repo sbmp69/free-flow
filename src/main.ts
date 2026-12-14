@@ -5,11 +5,13 @@ import { generateLevel } from './engine/levelGenerator';
 import { loadSaveData, persistSaveData, recordLevelWin, updateSettings } from './state/storage';
 import { SaveData } from './types';
 import { setFeedbackSettings } from './utils/feedback';
+import { syncDailyNotifications } from './utils/notifications';
 
 type Screen = 'home' | 'packs' | 'levels' | 'play' | 'settings';
 
 let save: SaveData = loadSaveData();
 setFeedbackSettings(save.settings.soundEnabled, save.settings.hapticsEnabled);
+syncDailyNotifications(save.settings.notificationsEnabled);
 
 let currentScreen: Screen = 'home';
 let selectedPackId = 1;
@@ -404,6 +406,10 @@ function renderSettings(): void {
           <span>Colorblind Shapes</span>
           <button id="tog-shapes" class="toggle ${save.settings.colorblindShapes ? 'on' : ''}"></button>
         </div>
+        <div class="setting-row">
+          <span>Daily Reminders (3/day)</span>
+          <button id="tog-notif" class="toggle ${save.settings.notificationsEnabled ? 'on' : ''}"></button>
+        </div>
       </div>
     </div>
   `;
@@ -427,6 +433,12 @@ function renderSettings(): void {
 
   document.getElementById('tog-shapes')!.onclick = () => {
     save = updateSettings(save, { colorblindShapes: !save.settings.colorblindShapes });
+    renderSettings();
+  };
+
+  document.getElementById('tog-notif')!.onclick = () => {
+    save = updateSettings(save, { notificationsEnabled: !save.settings.notificationsEnabled });
+    syncDailyNotifications(save.settings.notificationsEnabled);
     renderSettings();
   };
 }

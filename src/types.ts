@@ -68,6 +68,7 @@ export interface AppSettings {
   soundEnabled: boolean;
   hapticsEnabled: boolean;
   colorblindShapes: boolean;
+  notificationsEnabled: boolean;
 }
 
 export interface SaveData {
