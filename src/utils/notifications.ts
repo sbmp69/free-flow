@@ -51,6 +51,7 @@ export async function syncDailyNotifications(enabled: boolean): Promise<void> {
         id: n.id,
         title: n.title,
         body: n.body,
+        largeIcon: 'notif_logo',
         schedule: {
           on: { hour: n.hour, minute: n.minute },
           repeats: true,
