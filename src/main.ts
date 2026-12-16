@@ -89,6 +89,7 @@ function renderHome(): void {
   app.innerHTML = `
     <div class="screen">
       <div class="home-hero">
+        <img src="./logo.jpg" alt="Chroma Flow Logo" style="width:96px;height:96px;border-radius:24px;box-shadow:0 12px 28px rgba(15,23,42,0.12);border:1px solid #E2E8F0;" />
         <h1 class="wordmark">
           ${letters.map((l) => `<span style="color:${l.c}">${l.ch === ' ' ? '&nbsp;' : l.ch}</span>`).join('')}
         </h1>
