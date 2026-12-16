@@ -343,8 +343,7 @@ export class BoardCanvas {
   private checkWin(): void {
     if (this.won) return;
     const allFlows = this.level.pairs.every((p) => this.isPairComplete(p.colorId));
-    const totalCells = this.level.size * this.level.size;
-    if (allFlows && this.getOccupiedCount() === totalCells) {
+    if (allFlows) {
       this.won = true;
       this.activeColor = null;
       this.pointerCell = null;
