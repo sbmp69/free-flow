@@ -76,7 +76,7 @@ jobs:
           else
             keytool -genkey -v -keystore app/release.keystore -alias chromaflow -keyalg RSA -keysize 2048 -validity 10000 -storepass chromaflow123 -keypass chromaflow123 -dname "CN=Chroma Flow, O=Conneural, C=US"
             ./gradlew bundleRelease \
-              -Pandroid.injected.signing.store.file=release.keystore \
+              -Pandroid.injected.signing.store.file="$(pwd)/app/release.keystore" \
               -Pandroid.injected.signing.store.password=chromaflow123 \
               -Pandroid.injected.signing.key.alias=chromaflow \
               -Pandroid.injected.signing.key.password=chromaflow123
