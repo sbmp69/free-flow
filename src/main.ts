@@ -6,12 +6,14 @@ import { loadSaveData, persistSaveData, recordLevelWin, updateSettings } from '.
 import { SaveData } from './types';
 import { setFeedbackSettings } from './utils/feedback';
 import { syncDailyNotifications } from './utils/notifications';
+import { initAds, maybeShowInterstitial, showRewardedAd } from './utils/ads';
 
 type Screen = 'home' | 'packs' | 'levels' | 'play' | 'settings';
 
 let save: SaveData = loadSaveData();
 setFeedbackSettings(save.settings.soundEnabled, save.settings.hapticsEnabled);
 syncDailyNotifications(save.settings.notificationsEnabled);
+initAds();
 
 let currentScreen: Screen = 'home';
 let selectedPackId = 1;
@@ -311,6 +313,8 @@ function renderPlay(): void {
       },
       onWin: (moves) => {
         save = recordLevelWin(save, level.id, moves, level.pairs.length, isDailyMode, today);
+        const { stars } = getTotals();
+        maybeShowInterstitial(stars);
         showWinModal(moves, level.pairs.length);
       },
     },
@@ -328,13 +332,15 @@ function renderPlay(): void {
 
   document.getElementById('btn-reset')!.onclick = () => boardInstance?.reset();
 
-  document.getElementById('btn-hint')!.onclick = () => {
+  document.getElementById('btn-hint')!.onclick = async () => {
     if (save.hints <= 0) {
-      // Rewarded ad fallback to grant +2 hints
-      save.hints += 2;
-      persistSaveData(save);
-      const hc = document.getElementById('hint-count');
-      if (hc) hc.textContent = String(save.hints);
+      const earned = await showRewardedAd();
+      if (earned) {
+        save.hints += 2;
+        persistSaveData(save);
+        const hc = document.getElementById('hint-count');
+        if (hc) hc.textContent = String(save.hints);
+      }
       return;
     }
     if (boardInstance?.applyHint()) {
@@ -391,13 +397,20 @@ function showWinModal(moves: number, numPairs: number): void {
   }
   const rewardBtn = document.getElementById('modal-reward') as HTMLButtonElement | null;
   if (rewardBtn) {
-    rewardBtn.onclick = () => {
-      save.hints += 2;
-      persistSaveData(save);
-      rewardBtn.textContent = '✓ +2 Hints Added!';
+    rewardBtn.onclick = async () => {
       rewardBtn.disabled = true;
-      const hc = document.getElementById('hint-count');
-      if (hc) hc.textContent = String(save.hints);
+      rewardBtn.textContent = 'Loading Ad...';
+      const earned = await showRewardedAd();
+      if (earned) {
+        save.hints += 2;
+        persistSaveData(save);
+        rewardBtn.textContent = '✓ +2 Hints Added!';
+        const hc = document.getElementById('hint-count');
+        if (hc) hc.textContent = String(save.hints);
+      } else {
+        rewardBtn.disabled = false;
+        rewardBtn.textContent = '🎬 Watch Ad (+2 Hints)';
+      }
     };
   }
   document.getElementById('modal-replay')!.onclick = () => {

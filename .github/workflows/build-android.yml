@@ -44,19 +44,36 @@ jobs:
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
           echo "has_keystore=true" >> $GITHUB_OUTPUT
 
-      - name: Build Android APK & AAB
+      - name: Build Android APK (Test Ads)
         working-directory: android
         run: |
           sed -i 's/\r$//' gradlew
           chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Build Production Web Assets (Paid Ads for AAB)
+        env:
+          VITE_ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
+          VITE_ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+        run: |
+          if [ -n "$ADMOB_APP_ID" ]; then
+            sed -i "s/ca-app-pub-3940256099942544~3347511713/$ADMOB_APP_ID/g" android/app/src/main/AndroidManifest.xml
+          fi
+          npm run build
+          npx cap sync android
+
+      - name: Build Android AAB (Paid Ads)
+        working-directory: android
+        run: |
           if [ "${{ steps.keystore.outputs.has_keystore }}" = "true" ]; then
-            ./gradlew assembleRelease bundleRelease \
+            ./gradlew bundleRelease \
               -Pandroid.injected.signing.store.file=release.keystore \
               -Pandroid.injected.signing.store.password="${{ secrets.KEYSTORE_PASSWORD }}" \
               -Pandroid.injected.signing.key.alias="${{ secrets.KEY_ALIAS }}" \
               -Pandroid.injected.signing.key.password="${{ secrets.KEY_PASSWORD }}"
           else
-            ./gradlew assembleDebug bundleRelease
+            ./gradlew bundleRelease
           fi
 
       - name: Upload ChromaFlow-apk
