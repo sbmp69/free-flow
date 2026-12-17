@@ -51,6 +51,7 @@ export async function syncDailyNotifications(enabled: boolean): Promise<void> {
         id: n.id,
         title: n.title,
         body: n.body,
+        smallIcon: 'ic_stat_chromaflow',
         largeIcon: 'notif_logo',
         schedule: {
           on: { hour: n.hour, minute: n.minute },
