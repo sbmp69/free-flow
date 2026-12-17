@@ -98,6 +98,54 @@ function generateHamiltonianPath(size: number, rng: () => number): Point[] {
   return path;
 }
 
+/**
+ * Applies backbite moves to tangle a Hamiltonian path so routes are winding
+ * and interlocking rather than simple serpentine lanes.
+ */
+function tangleHamiltonianPath(path: Point[], size: number, rng: () => number, iterations: number): Point[] {
+  const n = path.length;
+  const idxMap = new Int32Array(size * size);
+  for (let i = 0; i < n; i++) {
+    idxMap[path[i].r * size + path[i].c] = i;
+  }
+
+  for (let iter = 0; iter < iterations; iter++) {
+    const flipEnd = rng() < 0.5;
+    const endIdx = flipEnd ? n - 1 : 0;
+    const endPt = path[endIdx];
+
+    const adj: number[] = [];
+    for (const d of DIRS) {
+      const nr = endPt.r + d.r;
+      const nc = endPt.c + d.c;
+      if (nr >= 0 && nr < size && nc >= 0 && nc < size) {
+        const neighborIdx = idxMap[nr * size + nc];
+        if (Math.abs(neighborIdx - endIdx) > 1) {
+          adj.push(neighborIdx);
+        }
+      }
+    }
+
+    if (adj.length === 0) continue;
+    const targetIdx = adj[Math.floor(rng() * adj.length)];
+
+    // Reverse the sub-segment between targetIdx and endIdx
+    let lo = flipEnd ? targetIdx + 1 : 0;
+    let hi = flipEnd ? n - 1 : targetIdx - 1;
+    while (lo < hi) {
+      const tmp = path[lo];
+      path[lo] = path[hi];
+      path[hi] = tmp;
+      idxMap[path[lo].r * size + path[lo].c] = lo;
+      idxMap[path[hi].r * size + path[hi].c] = hi;
+      lo++;
+      hi--;
+    }
+  }
+
+  return path;
+}
+
 function getDirection(from: Point, to: Point): Direction {
   if (to.r < from.r) return 'up';
   if (to.r > from.r) return 'down';
@@ -147,7 +195,9 @@ export function generateLevel(packId: number, levelNumber: number, dateStr?: str
 
   // Ensure targetPairs fits with minLen
   const numPairs = Math.min(targetPairs, Math.floor(totalCells / minLen), 10);
-  const hamPath = generateHamiltonianPath(size, rng);
+  const rawHam = generateHamiltonianPath(size, rng);
+  const tangleSteps = totalCells * 4 + levelNumber * 2;
+  const hamPath = tangleHamiltonianPath(rawHam, size, rng, tangleSteps);
 
   // Partition hamPath into numPairs segments of length >= minLen
   const lengths = Array(numPairs).fill(minLen);
