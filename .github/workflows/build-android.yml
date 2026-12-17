@@ -42,6 +42,7 @@ jobs:
         if: ${{ env.KEYSTORE_BASE64 != '' }}
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '[:space:]' | base64 -d > android/app/release.keystore
+          keytool -list -keystore android/app/release.keystore -storepass "${{ secrets.KEYSTORE_PASSWORD }}" -alias "${{ secrets.KEY_ALIAS }}"
           echo "has_keystore=true" >> $GITHUB_OUTPUT
 
       - name: Build Android APK (Test Ads)
