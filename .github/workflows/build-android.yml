@@ -53,6 +53,7 @@ jobs:
 
       - name: Build Production Web Assets (Paid Ads for AAB)
         env:
+          VITE_ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
           VITE_ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
           VITE_ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
           ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
