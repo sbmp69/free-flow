@@ -53,10 +53,10 @@ jobs:
 
       - name: Build Production Web Assets (Paid Ads for AAB)
         env:
-          VITE_ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID }}
-          VITE_ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID }}
-          VITE_ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID }}
-          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID }}
+          VITE_ADMOB_BANNER_ID: ${{ secrets.ADMOB_BANNER_ID || 'ca-app-pub-8386051374466236/2800838283' }}
+          VITE_ADMOB_REWARDED_ID: ${{ secrets.ADMOB_REWARDED_ID || 'ca-app-pub-8386051374466236/3782747468' }}
+          VITE_ADMOB_INTERSTITIAL_ID: ${{ secrets.ADMOB_INTERSTITIAL_ID || 'ca-app-pub-8386051374466236/5235429932' }}
+          ADMOB_APP_ID: ${{ secrets.ADMOB_APP_ID || 'ca-app-pub-8386051374466236~4295763685' }}
         run: |
           if [ -n "$ADMOB_APP_ID" ]; then
             sed -i "s/ca-app-pub-3940256099942544~3347511713/$ADMOB_APP_ID/g" android/app/src/main/AndroidManifest.xml
